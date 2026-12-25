@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "222499624982",
+    "project_id": "moneywise-a0506",
+    "storage_bucket": "moneywise-a0506.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:222499624982:android:02f96e3ff3c59f19ce7d37",
+        "android_client_info": {
+          "package_name": "com.moneywise.android"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWa5KJlINZb-FSCCt1Q1sQbgO7IQH2uu4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
