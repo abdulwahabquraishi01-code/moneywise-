@@ -6,6 +6,8 @@
     <application
         android:allowBackup="false"
         android:label="MoneyWise"
+        android:icon="@drawable/moneywise_logo"
+        android:roundIcon="@drawable/moneywise_logo"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
