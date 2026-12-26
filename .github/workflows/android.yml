@@ -1,11 +1,14 @@
-
-name: Android CI
+name: MoneyWise Android Build
 
 on:
   push:
-    branches: ["main"]
+    branches:
+      - main
+
   pull_request:
-    branches: ["main"]
+    branches:
+      - main
+
   workflow_dispatch:
 
 permissions:
@@ -17,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Java 17
@@ -43,3 +46,4 @@ jobs:
           name: moneywise-apk
           path: release/moneywise.apk
           if-no-files-found: error
+          retention-days: 30
