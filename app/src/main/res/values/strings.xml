@@ -1,4 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <string name="app_name">MoneyWise</string>
-    <string name="google_web_client_id">YOUR_WEB_CLIENT_ID.apps.googleusercontent.com</string>
+
+    <string name="google_web_client_id">222499624982-csavilc4v8ukgktc0duoakd9d59s4lh0.apps.googleusercontent.com</string>
+
 </resources>
