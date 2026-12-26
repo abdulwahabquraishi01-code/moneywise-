@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.moneywise.android"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.moneywise.android"
@@ -17,7 +17,10 @@ android {
         versionName = "1.2.0"
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+    }
+
     packaging {
         resources.excludes += setOf(
             "META-INF/DEPENDENCIES",
