@@ -1,20 +1,10 @@
-# MoneyWise by Kinetix Digital PVT LTD
+# MoneyWise Android v1.2.0
 
-Native Android starter project using Kotlin + Jetpack Compose.
+**MoneyWise by Kinetix Digital PVT LTD**  
+Package: `com.moneywise.android`
 
-## Firebase Android configuration
-- Firebase project: `moneywise-a0506`
-- Android package: `com.moneywise.android`
-- Google Services Gradle plugin: `4.6.0`
-- Firebase Authentication and Cloud Firestore SDK dependencies are included.
-- The supplied `google-services.json` is placed at `app/google-services.json`.
+Combined Android source project containing Firebase authentication, finance tracking, manual Wallets records and a Kinetix Digital company information tab.
 
-## Build APK on GitHub
-1. Upload the contents of this folder to the root of a GitHub repository.
-2. Make sure the `app/google-services.json` file is included.
-3. Open the repository's Actions tab.
-4. Run **Build MoneyWise Android APK**.
-5. Download the `MoneyWise-debug-apk` artifact from the completed workflow.
+Read `PROJECT_NOTES.md` and `SETUP.md` before building. Configure Firebase Authentication, SHA fingerprints, Google Web OAuth client ID and Firestore rules first.
 
-## Important
-This starter configures the Firebase Android SDK and includes Auth/Firestore dependencies, but the current screen still uses demo figures. Firebase sign-in, user-specific Firestore reads/writes, and production security rules must be implemented and tested before treating balances or records as real. Do not store private keys, recovery phrases, service-account JSON files, or passwords in this Android app or repository.
+This app is a personal finance record-keeping app. Wallets are manual records; there are no live crypto-wallet connections, blockchain signing, bank links or money transfers.

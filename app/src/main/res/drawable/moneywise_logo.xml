@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+
+    <!-- Premium emerald background -->
+    <path
+        android:fillColor="#0B3D2E"
+        android:pathData="M36,2C17.22,2 2,17.22 2,36s15.22,34 34,34 34,-15.22 34,-34S54.78,2 36,2z"/>
+
+    <!-- Wallet body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M15,23.5C15,20.46 17.46,18 20.5,18h31c3.04,0 5.5,2.46 5.5,5.5v25c0,3.04 -2.46,5.5 -5.5,5.5h-31c-3.04,0 -5.5,-2.46 -5.5,-5.5z"/>
+
+    <!-- Wallet top seam -->
+    <path
+        android:fillColor="#B8F0D2"
+        android:pathData="M18,26h36v3H18z"/>
+
+    <!-- Wallet pocket -->
+    <path
+        android:fillColor="#16865B"
+        android:pathData="M42,34h17c2.21,0 4,1.79 4,4v9c0,2.21 -1.79,4 -4,4H42c-3.87,0 -7,-3.13 -7,-7s3.13,-10 7,-10z"/>
+
+    <!-- Wallet button -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,40a3,3 0,1 0,0 6a3,3 0,1 0,0 -6"/>
+
+    <!-- Rising growth bars -->
+    <path
+        android:fillColor="#16865B"
+        android:pathData="M21,43h4v7h-4zM28,39h4v11h-4zM35,35h3v15h-3z"/>
+
+    <!-- Upward growth arrow -->
+    <path
+        android:fillColor="#16865B"
+        android:pathData="M21,40l8,-6 6,2 8,-8 3,3 -10,10 -6,-2 -7,5z"/>
+</vector>
