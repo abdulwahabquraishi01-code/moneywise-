@@ -7,14 +7,14 @@ plugins {
 
 android {
     namespace = "com.moneywise.android"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.moneywise.android"
         minSdk = 23
-        targetSdk = 34
-        versionCode = 3
-        versionName = "1.3.0"
+        targetSdk = 36
+        versionCode = 4
+        versionName = "1.4.0"
     }
 
     compileOptions {
@@ -38,6 +38,19 @@ android {
             "META-INF/NOTICE",
             "META-INF/NOTICE.txt"
         )
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+
+        release {
+            isMinifyEnabled = false
+            isShrinkResources = false
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
 }
 
