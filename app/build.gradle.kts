@@ -13,8 +13,8 @@ android {
         applicationId = "com.moneywise.android"
         minSdk = 23
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.4.0"
+        versionCode = 5
+        versionName = "1.5.0"
     }
 
     compileOptions {
@@ -42,7 +42,6 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
 
