@@ -489,4 +489,472 @@ private fun MwHomeScreen(
                                     "Reports" -> "رپورٹس"
                                     "Wallets" -> "والٹس"
                                     else -> "کمپنی"
-                          
+                                }
+                            )
+                        }
+                    )
+                }
+            }
+        },
+        floatingActionButton = {
+            if (page == "Overview" || page == "Transactions") {
+                FloatingActionButton(onClick = { showAdd = true }) {
+                    Icon(Icons.Default.Add, contentDescription = "نیا ریکارڈ")
+                }
+            }
+        }
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().background(MwBackground)
+                .padding(padding).padding(horizontal = 14.dp)
+        ) {
+            if (message.isNotBlank()) {
+                Text(message, color = MwRed, style = MaterialTheme.typography.bodySmall)
+            }
+            when (page) {
+                "Overview" -> MwOverview(
+                    income, expenses, balance, currentMonthExpense,
+                    monthlyBudget, savingsGoal, budgetInput, goalInput,
+                    onBudgetChange = { budgetInput = it },
+                    onGoalChange = { goalInput = it },
+                    onSaveTargets = {
+                        val budgetValue = budgetInput.toDoubleOrNull()
+                        val goalValue = goalInput.toDoubleOrNull()
+                        if ((budgetValue == null || budgetValue >= 0) &&
+                            (goalValue == null || goalValue >= 0)
+                        ) {
+                            scope.launch {
+                                try {
+                                    db.collection("users").document(user.uid).set(
+                                        mapOf(
+                                            "monthlyBudget" to (budgetValue ?: 0.0),
+                                            "savingsGoal" to (goalValue ?: 0.0),
+                                            "updatedAt" to System.currentTimeMillis()
+                                        ), SetOptions.merge()
+                                    ).awaitCompat()
+                                    message = "بجٹ اور سیونگ گول محفوظ ہو گئے۔"
+                                } catch (e: Exception) {
+                                    message = e.localizedMessage ?: "محفوظ نہیں ہو سکا۔"
+                                }
+                            }
+                        } else message = "درست رقم درج کریں۔"
+                    },
+                    recentEntries = entries.take(5),
+                    onDelete = { id -> deleteMwEntry(db, user.uid, id) }
+                )
+                "Transactions" -> MwTransactions(entries) { id ->
+                    deleteMwEntry(db, user.uid, id)
+                }
+                "Reports" -> MwReports(income, expenses, currentMonthExpense, entries.size)
+                "Wallets" -> MwWallets()
+                else -> MwCompany(onOpenLink)
+            }
+        }
+    }
+
+    if (showAdd) {
+        MwAddEntryDialog(
+            onDismiss = { showAdd = false },
+            onSave = { title, amount, kind, category ->
+                scope.launch {
+                    try {
+                        db.collection("users").document(user.uid)
+                            .collection("entries")
+                            .add(
+                                mapOf(
+                                    "title" to title,
+                                    "amount" to amount,
+                                    "kind" to kind,
+                                    "category" to category,
+                                    "createdAt" to System.currentTimeMillis()
+                                )
+                            ).awaitCompat()
+                        showAdd = false
+                        message = "ریکارڈ محفوظ ہو گیا۔"
+                    } catch (e: Exception) {
+                        message = e.localizedMessage ?: "ریکارڈ محفوظ نہیں ہو سکا۔"
+                    }
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun MwOverview(
+    income: Double,
+    expenses: Double,
+    balance: Double,
+    monthExpense: Double,
+    budget: Double,
+    goal: Double,
+    budgetInput: String,
+    goalInput: String,
+    onBudgetChange: (String) -> Unit,
+    onGoalChange: (String) -> Unit,
+    onSaveTargets: () -> Unit,
+    recentEntries: List<MwEntry>,
+    onDelete: (String) -> Unit
+) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("آپ کا مالی خلاصہ", style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold, color = MwNavy)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MwMetricCard("موجودہ بیلنس", balance, Modifier.weight(1f))
+            MwMetricCard("کل آمدنی", income, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MwMetricCard("کل اخراجات", expenses, Modifier.weight(1f))
+            MwMetricCard("اس ماہ کے اخراجات", monthExpense, Modifier.weight(1f))
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("بجٹ اور بچت کا ہدف", fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium)
+                Text("موجودہ ماہانہ بجٹ: ${mwMoney(budget)}")
+                Text("بچت کا ہدف: ${mwMoney(goal)}")
+                OutlinedTextField(
+                    value = budgetInput, onValueChange = onBudgetChange,
+                    label = { Text("ماہانہ بجٹ (PKR)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth(), singleLine = true
+                )
+                OutlinedTextField(
+                    value = goalInput, onValueChange = onGoalChange,
+                    label = { Text("بچت کا ہدف (PKR)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth(), singleLine = true
+                )
+                Button(onClick = onSaveTargets, modifier = Modifier.fillMaxWidth()) {
+                    Text("محفوظ کریں")
+                }
+            }
+        }
+        Text("حالیہ ریکارڈ", style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold)
+        if (recentEntries.isEmpty()) {
+            Text("ابھی کوئی ریکارڈ موجود نہیں۔ + بٹن سے نیا ریکارڈ شامل کریں۔",
+                color = Color.Gray)
+        } else {
+            recentEntries.forEach { MwEntryRow(it, onDelete) }
+        }
+    }
+}
+
+@Composable
+private fun MwMetricCard(label: String, amount: Double, modifier: Modifier = Modifier) {
+    Card(modifier) {
+        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(label, color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+            Text(mwMoney(amount), fontWeight = FontWeight.Bold,
+                color = MwGreen, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+@Composable
+private fun MwTransactions(entries: List<MwEntry>, onDelete: (String) -> Unit) {
+    Column(Modifier.fillMaxSize().padding(top = 12.dp)) {
+        Text("تمام مالی ریکارڈ", style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold)
+        if (entries.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("ابھی کوئی ریکارڈ موجود نہیں۔")
+            }
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(top = 12.dp, bottom = 90.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(entries, key = { it.id }) { entry -> MwEntryRow(entry, onDelete) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MwEntryRow(entry: MwEntry, onDelete: (String) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = if (entry.kind == "Income") Color(0xFFE2F5EC) else Color(0xFFFFE9E5)
+            ) {
+                Icon(
+                    if (entry.kind == "Income") Icons.Default.ArrowDownward
+                    else Icons.Default.ArrowUpward,
+                    contentDescription = null,
+                    tint = if (entry.kind == "Income") MwGreen else MwRed,
+                    modifier = Modifier.padding(9.dp)
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(entry.title, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "${entry.category} • ${SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(entry.createdAt))}",
+                    color = Color.Gray, style = MaterialTheme.typography.labelSmall
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    "${if (entry.kind == "Income") "+" else "−"}${mwMoney(entry.amount)}",
+                    color = if (entry.kind == "Income") MwGreen else MwRed,
+                    fontWeight = FontWeight.Bold
+                )
+                TextButton(onClick = { onDelete(entry.id) },
+                    contentPadding = PaddingValues(0.dp)) {
+                    Text("حذف", style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MwReports(
+    income: Double,
+    expenses: Double,
+    monthExpense: Double,
+    count: Int
+) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("مالی رپورٹس", style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold)
+        MwReportLine("کل آمدنی", income)
+        MwReportLine("کل اخراجات", expenses)
+        MwReportLine("اس ماہ کے اخراجات", monthExpense)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                Text("ریکارڈز کی تعداد", color = Color.Gray)
+                Text(count.toString(), style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold, color = MwGreen)
+            }
+        }
+        Text("یہ رپورٹ آپ کے MoneyWise میں درج کردہ ریکارڈز کی بنیاد پر ہے۔",
+            color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun MwReportLine(label: String, amount: Double) {
+    Card(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label)
+            Text(mwMoney(amount), fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun MwWallets() {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("والٹس اور اکاؤنٹس", style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Default.AccountBalanceWallet, null, tint = MwGreen,
+                    modifier = Modifier.size(32.dp))
+                Text("دستی اکاؤنٹ ریکارڈ", fontWeight = FontWeight.Bold)
+                Text(
+                    "یہاں Cash، Bank Account اور Mobile Wallet کی معلومات آپ خود درج یا نوٹ کر سکتے ہیں۔ یہ ایپ کسی بینک اکاؤنٹ تک رسائی حاصل نہیں کرتی اور رقم منتقل نہیں کرتی۔"
+                )
+                listOf("Cash", "Bank Account", "Mobile Wallet").forEach {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.CheckCircle, null, tint = MwGreen)
+                        Spacer(Modifier.width(8.dp))
+                        Text(it)
+                        Spacer(Modifier.weight(1f))
+                        Text("دستی", color = Color.Gray)
+                    }
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Web3Auth حوالہ جاتی معلومات", fontWeight = FontWeight.Bold)
+                Text(
+                    "اس ورژن میں Web3Auth کے ذریعے حقیقی کرپٹو والٹ کنکشن، ٹرانسفر یا پرائیویٹ کی مینجمنٹ فعال نہیں ہے۔"
+                )
+                Text("Client ID: ${WalletConfig.CLIENT_ID}", style = MaterialTheme.typography.bodySmall)
+                Text("JWKS: ${WalletConfig.JWKS_URL}", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "اپنی Seed Phrase، Recovery Phrase یا Private Key اس ایپ میں کبھی درج نہ کریں۔",
+                    color = MwRed, style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MwCompany(onOpenLink: (String) -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("Kinetix Digital PVT LTD", style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold, color = MwNavy)
+        Text("MoneyWise — ایک ذاتی مالیاتی ریکارڈ ایپ")
+        MwCompanyCard(
+            "کمپنی کا تعارف",
+            "Kinetix Digital PVT LTD ویب ڈویلپمنٹ، ایپ ڈویلپمنٹ اور ڈیجیٹل سروسز پر کام کرنے والی ٹیکنالوجی کمپنی ہے۔"
+        )
+        MwCompanyCard(
+            "قیادت",
+            "Sardar Aqeel — Managing Director (MD)\nAbdul Wahab — Founder & CEO | Web & App Developer"
+        )
+        MwCompanyCard(
+            "کمپنی رجسٹریشن",
+            "کمپنی رجسٹریشن کی درخواست جمع کرائی گئی ہے۔ باضابطہ رجسٹریشن کی تفصیلات مکمل ہونے کے بعد اپ ڈیٹ کی جائیں گی۔"
+        )
+        MwCompanyCard(
+            "MoneyWise کے بارے میں",
+            "MoneyWise آپ کو اپنی آمدنی، اخراجات، بجٹ اور بچت کے اہداف کا ریکارڈ رکھنے میں مدد دیتی ہے۔"
+        )
+        Button(onClick = { onOpenLink("https://basicearnpk.web.app/") },
+            modifier = Modifier.fillMaxWidth()) {
+            Text("BasicEarnPK ویب سائٹ")
+        }
+        OutlinedButton(onClick = { onOpenLink("mailto:abdulwahabquraishi01@gmail.com") },
+            modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.Email, null)
+            Spacer(Modifier.width(8.dp))
+            Text("کمپنی سے رابطہ")
+        }
+        OutlinedButton(onClick = { onOpenLink("https://wa.me/923135129760") },
+            modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.Chat, null)
+            Spacer(Modifier.width(8.dp))
+            Text("WhatsApp")
+        }
+        Text(
+            "© ${Calendar.getInstance().get(Calendar.YEAR)} Kinetix Digital PVT LTD. All Rights Reserved.",
+            color = Color.Gray, style = MaterialTheme.typography.labelSmall
+        )
+    }
+}
+
+@Composable
+private fun MwCompanyCard(title: String, body: String) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, fontWeight = FontWeight.Bold, color = MwGreen)
+            Text(body)
+        }
+    }
+}
+
+@Composable
+private fun MwAddEntryDialog(
+    onDismiss: () -> Unit,
+    onSave: (String, Double, String, String) -> Unit
+) {
+    var title by remember { mutableStateOf("") }
+    var amount by remember { mutableStateOf("") }
+    var kind by remember { mutableStateOf("Expense") }
+    var category by remember { mutableStateOf("Food") }
+
+    val categories = if (kind == "Income") {
+        listOf("Salary", "Business", "Gift", "Other")
+    } else {
+        listOf("Food", "Transport", "Bills", "Shopping", "Health", "Education", "Other")
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("نیا مالی ریکارڈ") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = kind == "Income",
+                        onClick = { kind = "Income"; category = "Salary" },
+                        label = { Text("آمدنی") }
+                    )
+                    FilterChip(
+                        selected = kind == "Expense",
+                        onClick = { kind = "Expense"; category = "Food" },
+                        label = { Text("اخراجات") }
+                    )
+                }
+                OutlinedTextField(
+                    value = title, onValueChange = { title = it },
+                    label = { Text("تفصیل") }, singleLine = true
+                )
+                OutlinedTextField(
+                    value = amount, onValueChange = { amount = it },
+                    label = { Text("رقم (PKR)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true
+                )
+                Text("کیٹیگری")
+                categories.chunked(4).forEach { rowItems ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        rowItems.forEach { item ->
+                            FilterChip(
+                                selected = category == item,
+                                onClick = { category = item },
+                                label = { Text(item) }
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val value = amount.toDoubleOrNull()
+                    if (value != null && value > 0) {
+                        onSave(title.ifBlank { category }, value, kind, category)
+                    }
+                },
+                enabled = amount.toDoubleOrNull()?.let { it > 0 } == true
+            ) { Text("محفوظ کریں") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("منسوخ") }
+        }
+    )
+}
+
+private fun deleteMwEntry(db: FirebaseFirestore, uid: String, id: String) {
+    db.collection("users").document(uid).collection("entries").document(id).delete()
+}
+
+private fun mwMoney(value: Double): String =
+    "PKR " + String.format(Locale.US, "%,.2f", value)
+
+
+/**
+ * Google Play Services Task کے لیے coroutine bridge۔
+ * اس سے الگ kotlinx-coroutines-play-services dependency کی ضرورت نہیں رہتی۔
+ */
+private suspend fun <T> Task<T>.awaitCompat(): T =
+    suspendCancellableCoroutine { continuation ->
+        addOnCompleteListener { task ->
+            if (!continuation.isActive) return@addOnCompleteListener
+            if (task.isSuccessful) {
+                @Suppress("UNCHECKED_CAST")
+                continuation.resume(task.result as T)
+            } else {
+                continuation.resumeWithException(
+                    task.exception ?: IllegalStateException("درخواست مکمل نہیں ہو سکی۔")
+                )
+            }
+        }
+    }
