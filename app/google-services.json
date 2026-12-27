@@ -12,7 +12,12 @@
           "package_name": "com.moneywise.android"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "222499624982-csavilc4v8ukgktc0duoakd9d59s4lh0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCWa5KJlINZb-FSCCt1Q1sQbgO7IQH2uu4"
@@ -20,7 +25,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "222499624982-csavilc4v8ukgktc0duoakd9d59s4lh0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
