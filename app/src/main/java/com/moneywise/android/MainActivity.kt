@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -39,6 +41,7 @@ import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.security.MessageDigest
 import java.text.SimpleDateFormat
@@ -236,6 +239,48 @@ class MainActivity : ComponentActivity() {
 }
 
 /* ---------------------------------------------------------
+   MONEYWISE SPLASH SCREEN
+--------------------------------------------------------- */
+
+@Composable
+private fun SplashScreen() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Navy)
+            .padding(28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.file_000000005fa092a792d8b95866944cf9),
+            contentDescription = "MoneyWise logo",
+            modifier = Modifier.size(148.dp)
+        )
+        Spacer(Modifier.height(22.dp))
+        Text(
+            "MoneyWise",
+            color = White,
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            "by Kinetix Digital PVT LTD",
+            color = Color.LightGray,
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Spacer(Modifier.height(34.dp))
+        LinearProgressIndicator(
+            modifier = Modifier.fillMaxWidth(0.62f),
+            color = Color(0xFF36C98B),
+            trackColor = Color(0xFF40516A)
+        )
+        Spacer(Modifier.height(12.dp))
+        Text("Loading...", color = Color.LightGray)
+    }
+}
+
+/* ---------------------------------------------------------
    STARTUP ERROR SCREEN
 --------------------------------------------------------- */
 
@@ -349,6 +394,12 @@ private fun App(
 ) {
     var urdu by rememberSaveable { mutableStateOf(true) }
     var user by remember { mutableStateOf(auth.currentUser) }
+    var splashVisible by rememberSaveable { mutableStateOf(true) }
+
+    LaunchedEffect(Unit) {
+        delay(1800)
+        splashVisible = false
+    }
 
     DisposableEffect(auth) {
         val listener = FirebaseAuth.AuthStateListener {
@@ -360,6 +411,11 @@ private fun App(
         onDispose {
             auth.removeAuthStateListener(listener)
         }
+    }
+
+    if (splashVisible) {
+        SplashScreen()
+        return
     }
 
     Column(
@@ -377,19 +433,11 @@ private fun App(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    modifier = Modifier.size(36.dp),
-                    shape = CircleShape,
-                    color = Green
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Default.AccountBalanceWallet,
-                            contentDescription = null,
-                            tint = White
-                        )
-                    }
-                }
+                Image(
+                    painter = painterResource(id = R.drawable.file_000000005fa092a792d8b95866944cf9),
+                    contentDescription = "MoneyWise logo",
+                    modifier = Modifier.size(38.dp)
+                )
 
                 Spacer(Modifier.width(9.dp))
 
@@ -463,20 +511,11 @@ private fun AuthScreen(
                 verticalArrangement = Arrangement.spacedBy(13.dp)
             ) {
 
-                Surface(
-                    modifier = Modifier.size(66.dp),
-                    shape = CircleShape,
-                    color = Green
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Default.AccountBalanceWallet,
-                            contentDescription = null,
-                            tint = White,
-                            modifier = Modifier.size(36.dp)
-                        )
-                    }
-                }
+                Image(
+                    painter = painterResource(id = R.drawable.file_000000005fa092a792d8b95866944cf9),
+                    contentDescription = "MoneyWise logo",
+                    modifier = Modifier.size(72.dp)
+                )
 
                 Text(
                     "MoneyWise",
@@ -616,7 +655,11 @@ private fun AuthScreen(
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Default.AccountCircle, contentDescription = null)
+                    Image(
+                        painter = painterResource(id = R.drawable.google_g),
+                        contentDescription = "Google",
+                        modifier = Modifier.size(22.dp)
+                    )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         t(
