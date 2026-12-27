@@ -4,11 +4,9 @@ on:
   push:
     branches:
       - main
-
   pull_request:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -16,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    name: Build MoneyWise APK
+    name: Build APK and AAB
     runs-on: ubuntu-latest
 
     steps:
@@ -32,18 +30,26 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
+      - name: Install Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
 
-      - name: Rename APK
+      - name: Build Debug APK and Release AAB
         run: |
-          mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/moneywise.apk
+          gradle --version
+          gradle clean assembleDebug bundleRelease --stacktrace
 
-      - name: Upload MoneyWise APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: moneywise-apk
-          path: release/moneywise.apk
+          name: MoneyWise-APK
+          path: app/build/outputs/apk/debug/moneywis.apk
           if-no-files-found: error
-          retention-days: 30
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoneyWise-AAB
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
